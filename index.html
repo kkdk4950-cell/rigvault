@@ -4023,11 +4023,10 @@ document.getElementById("resetLocalBtn").addEventListener("click", () => {
   window.buildInGridAdCard = function () { return ""; };
 
   /* ---------- 6) Adsterra ---------- */
-  const SOCIAL_BAR_1 = "https://abscloud.org/1/b90c94ecc6fa780352fd30c024bf169d";
-  const SOCIAL_BAR_2 = "https://bauval.org/14/d51d05cb923ed05342a706b7cb06237d";
-  const DIRECT_LINK = "https://araplhn.org/4/ac8b1b4a6432074f600698ac952660a7";
-  const B728 = { key: "9c1f1a53dd9e240c1e2e0c5b303de6b5", w: 728, h: 90, host: "bauval.org" };
-  const B468 = { key: "6f567e30d0fa377955df65361e9674ff", w: 468, h: 60, host: "bauval.org" };
+  const SOCIAL_BAR_1 = "https://abscloud.org/1/877d07d894533097686c22b49c901959";
+  const SOCIAL_BAR_2 = "https://bauval.org/14/8c348618cf9cb32a07cbfcb7030044f9";
+  const B728 = { key: "8ae0fc9b7dc48e075c8879414c47e427", w: 728, h: 90, host: "bauval.org" };
+  const B468 = { key: "f85f496312dd8ca9412536955279f130", w: 468, h: 60, host: "bauval.org" };
 
   function makeBanner(b, marginCss) {
     const wrap = document.createElement("div");
@@ -4062,20 +4061,6 @@ document.getElementById("resetLocalBtn").addEventListener("click", () => {
     sb.src = src;
     document.body.appendChild(sb);
   });
-
-  /* Direct Link: Adsterra's "direct link" format has no embed code of its own —
-     it is a URL meant to open once on user interaction, not auto-load like a banner.
-     Fired on the first click anywhere on the page, once per browser session. */
-  (function () {
-    try {
-      if (sessionStorage.getItem("rv_dl_fired")) return;
-    } catch (e) {}
-    document.addEventListener("click", function fireOnce() {
-      try { sessionStorage.setItem("rv_dl_fired", "1"); } catch (e) {}
-      window.open(DIRECT_LINK, "_blank", "noopener");
-      document.removeEventListener("click", fireOnce);
-    }, { once: true });
-  })();
 
   /* Data registered; initialization runs once after all datasets load */
 })();
