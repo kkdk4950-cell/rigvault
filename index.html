@@ -3764,5 +3764,282 @@
     initRigControls();
     applyLanguage();
   </script>
+<script>
+/* RIGVAULT extra: +100 games, +50 configs, Adsterra ads */
+(function () {
+  "use strict";
+
+  /* ---------- 1) New CPUs / GPUs ---------- */
+  const newCpus = [
+    ["i5-3470", "Intel Core i5-3470", 28], ["i7-4790", "Intel Core i7-4790", 42],
+    ["i5-6500", "Intel Core i5-6500", 40], ["i7-8700", "Intel Core i7-8700", 66],
+    ["i5-9400f", "Intel Core i5-9400F", 65], ["i7-9750h", "Intel Core i7-9750H", 66],
+    ["i5-11400f", "Intel Core i5-11400F", 76], ["i7-10700", "Intel Core i7-10700", 76],
+    ["i7-1165g7", "Intel Core i7-1165G7", 55], ["i7-13700h", "Intel Core i7-13700H", 93],
+    ["i9-12900k", "Intel Core i9-12900K", 96], ["i5-12450h", "Intel Core i5-12450H", 80],
+    ["r5-1600", "Ryzen 5 1600", 50], ["r3-4100", "Ryzen 3 4100", 58],
+    ["r5-4600g", "Ryzen 5 4600G", 66], ["r7-3700x", "Ryzen 7 3700X", 74],
+    ["r5-5500", "Ryzen 5 5500", 76], ["r7-5700x", "Ryzen 7 5700X", 85],
+    ["r7-7800x3d", "Ryzen 7 7800X3D", 98], ["r7-4800h", "Ryzen 7 4800H", 70],
+    ["r7-5800h", "Ryzen 7 5800H", 78], ["r5-7535hs", "Ryzen 5 7535HS", 76]
+  ];
+  const newGpus = [
+    ["gtx960", "GTX 960", 40], ["gtx970", "GTX 970", 56], ["gtx1070", "GTX 1070", 74],
+    ["gtx1080", "GTX 1080", 82], ["rtx2070", "RTX 2070", 84], ["rtx3060ti", "RTX 3060 Ti", 91],
+    ["rtx3080", "RTX 3080", 97], ["rtx4060ti", "RTX 4060 Ti", 96], ["rx560", "RX 560", 40],
+    ["rx5500xt", "RX 5500 XT", 62], ["rx5600xt", "RX 5600 XT", 72], ["rx5700xt", "RX 5700 XT", 84],
+    ["rx6500xt", "RX 6500 XT", 55], ["rx6650xt", "RX 6650 XT", 86], ["rx6800", "RX 6800", 97],
+    ["rx7700xt", "RX 7700 XT", 96], ["gt1030", "GT 1030", 30], ["mx150", "GeForce MX150", 30],
+    ["mx250", "GeForce MX250", 34], ["gtx1650ti", "GTX 1650 Ti", 66], ["gtx1660ti", "GTX 1660 Ti", 74],
+    ["hd4600", "Intel HD 4600", 18], ["hd630", "Intel UHD 630", 26], ["vega11", "Radeon Vega 11", 40],
+    ["rtx3050ti", "RTX 3050 Ti (Laptop)", 78], ["rtx4050", "RTX 4050 (Laptop)", 88]
+  ];
+  newCpus.forEach(c => CPU_OPTIONS.push({ id: c[0], name: c[1], score: c[2] }));
+  newGpus.forEach(g => GPU_OPTIONS.push({ id: g[0], name: g[1], score: g[2] }));
+
+  /* ---------- 2) 50 new configs (p25 - p74) ---------- */
+  const P = [
+    ["i5-3470 + GT 730", "i5-3470", "gt730", "8GB", "تجميعة قديمة جداً — ألعاب كلاسيكية وخفيفة فقط."],
+    ["i5-3470 + GTX 960", "i5-3470", "gtx960", "8GB", "GTX 960 كتعطي نفس جديد للتجميعة القديمة في الألعاب الخفيفة والمتوسطة."],
+    ["i7-4790 + GTX 970", "i7-4790", "gtx970", "16GB", "تجميعة قديمة قوية، مزيانة للألعاب المتوسطة بـ 1080p."],
+    ["i7-4790 + GTX 1060", "i7-4790", "gtx1060-6gb", "16GB", "ترقية رخيصة وفعالة — كتشغل أغلب الألعاب المتوسطة."],
+    ["i5-6500 + GTX 1050 Ti", "i5-6500", "gtx1050ti", "8GB", "كونفيغ اقتصادي كلاسيكي للألعاب الخفيفة والمتوسطة."],
+    ["i5-6500 + RX 560", "i5-6500", "rx560", "8GB", "اقتصادي — ألعاب خفيفة ومتوسطة بإعدادات منخفضة."],
+    ["i7-8700 + GTX 1060", "i7-8700", "gtx1060-6gb", "16GB", "6 أنوية مع GTX 1060 — توازن مزيان للميزانية."],
+    ["i7-8700 + RTX 2060", "i7-8700", "rtx2060", "16GB", "أداء قوي في الألعاب الحديثة بـ 1080p."],
+    ["i5-9400F + GTX 1660 Super", "i5-9400f", "gtx1660s", "16GB", "من أحسن كونفيغات 1080p بسعر معقول."],
+    ["i5-9400F + RX 580", "i5-9400f", "rx580", "16GB", "تجميعة اقتصادية بـ 8GB VRAM."],
+    ["i7-9750H + GTX 1650 Ti", "i7-9750h", "gtx1650ti", "16GB", "لابتوب جيمينغ متوسط، مزيان للألعاب الحديثة بإعدادات متوسطة."],
+    ["i7-9750H + GTX 1660 Ti", "i7-9750h", "gtx1660ti", "16GB", "لابتوب جيمينغ قوي بـ 1080p."],
+    ["i5-11400F + RTX 3050", "i5-11400f", "rtx3050", "16GB", "يدعم DLSS — أداء جيد في الألعاب الحديثة."],
+    ["i5-11400F + RTX 3060", "i5-11400f", "rtx3060", "16GB", "تجميعة متوازنة لـ 1080p عالي."],
+    ["i7-10700 + RTX 2070", "i7-10700", "rtx2070", "16GB", "8 أنوية وكرت قوي — ألعاب ثقيلة بإعدادات عالية."],
+    ["i7-10700 + RX 5700 XT", "i7-10700", "rx5700xt", "16GB", "أداء ممتاز في 1080p و 1440p."],
+    ["i7-1165G7 + Iris Xe", "i7-1165g7", "iris-xe", "16GB", "لابتوب خفيف — ألعاب خفيفة ومتوسطة بإعدادات منخفضة."],
+    ["i5-12450H + RTX 3050 Ti", "i5-12450h", "rtx3050ti", "16GB", "لابتوب جيمينغ اقتصادي حديث."],
+    ["i5-12450H + RTX 4050", "i5-12450h", "rtx4050", "16GB", "لابتوب بـ DLSS 3 — مزيان للألعاب الحديثة."],
+    ["i7-12700H + RTX 3060", "i7-12700h", "rtx3060", "16GB", "لابتوب قوي للألعاب الثقيلة بـ 1080p."],
+    ["i7-13700H + RTX 4060", "i7-13700h", "rtx4060", "16GB", "لابتوب جيمينغ من الطراز العالي."],
+    ["i5-12400F + RX 6600", "i5-12400f", "rx6600", "16GB", "قيمة ممتازة مقابل السعر لـ 1080p."],
+    ["i5-12400F + RTX 4060", "i5-12400f", "rtx4060", "16GB", "كونفيغ حديث اقتصادي مع DLSS 3."],
+    ["i5-13400F + RTX 4060 Ti", "i5-13400f", "rtx4060ti", "16GB", "1080p عالي جداً وبعض 1440p."],
+    ["i5-13400F + RX 7600", "i5-13400f", "rx7600", "16GB", "أداء قوي في 1080p بسعر معقول."],
+    ["i5-14600K + RTX 4070", "i5-14600k", "rtx4070", "32GB", "1440p بإعدادات عالية في أغلب الألعاب."],
+    ["i9-12900K + RTX 3080", "i9-12900k", "rtx3080", "32GB", "وحش للألعاب الثقيلة و 1440p / 4K."],
+    ["i9-12900K + RTX 4070", "i9-12900k", "rtx4070", "32GB", "كونفيغ ديال الأداء العالي بدون تنازلات."],
+    ["Ryzen 5 1600 + RX 570", "r5-1600", "rx570", "8GB", "كونفيغ اقتصادي قديم — ألعاب خفيفة ومتوسطة."],
+    ["Ryzen 5 1600 + GTX 1060", "r5-1600", "gtx1060-6gb", "16GB", "تجميعة ميزانية مزيانة بـ 6 أنوية."],
+    ["Ryzen 3 4100 + GTX 1650", "r3-4100", "gtx1650", "16GB", "اقتصادي حديث للألعاب التنافسية والمتوسطة."],
+    ["Ryzen 5 2600 + RX 580", "r5-2600", "rx580", "16GB", "كلاسيكية الميزانية — 1080p متوسط."],
+    ["Ryzen 5 2600 + GTX 1660 Super", "r5-2600", "gtx1660s", "16GB", "أداء متوازن في 1080p."],
+    ["Ryzen 5 3600 + RTX 2060", "r5-3600", "rtx2060", "16GB", "من أشهر التجميعات — كتشغل أغلب الألعاب بسلاسة."],
+    ["Ryzen 5 3600 + RX 5600 XT", "r5-3600", "rx5600xt", "16GB", "1080p عالي بسعر معقول."],
+    ["Ryzen 7 3700X + RTX 3060 Ti", "r7-3700x", "rtx3060ti", "16GB", "8 أنوية وكرت قوي — ألعاب ثقيلة بإعدادات عالية."],
+    ["Ryzen 5 4600G + Vega 7", "r5-4600g", "vega7", "16GB", "APU بدون كرت خارجي — ألعاب خفيفة ومتوسطة."],
+    ["Ryzen 5 5500 + RX 6600", "r5-5500", "rx6600", "16GB", "أحسن قيمة لـ 1080p."],
+    ["Ryzen 5 5500 + RTX 3060", "r5-5500", "rtx3060", "16GB", "كونفيغ شعبي مع DLSS."],
+    ["Ryzen 5 5600 + RX 6650 XT", "r5-5600", "rx6650xt", "16GB", "1080p عالي بسهولة."],
+    ["Ryzen 5 5600 + RTX 3060 Ti", "r5-5600", "rtx3060ti", "16GB", "أداء قوي في 1080p و 1440p."],
+    ["Ryzen 7 5700X + RX 6700 XT", "r7-5700x", "rx6700xt", "32GB", "1440p مريح في أغلب الألعاب."],
+    ["Ryzen 7 5800X3D + RTX 3070", "r7-5800x3d", "rtx3070", "16GB", "كونفيغ جيمينغ ممتاز."],
+    ["Ryzen 7 5800X3D + RX 6800", "r7-5800x3d", "rx6800", "32GB", "أداء عالي جداً في 1440p."],
+    ["Ryzen 5 7600 + RTX 4060 Ti", "r5-7600", "rtx4060ti", "16GB", "منصة AM5 حديثة — 1080p/1440p."],
+    ["Ryzen 5 7600 + RX 7700 XT", "r5-7600", "rx7700xt", "32GB", "1440p قوي بسعر معقول."],
+    ["Ryzen 7 7800X3D + RTX 4070", "r7-7800x3d", "rtx4070", "32GB", "من أحسن كونفيغات الجيمينغ حالياً."],
+    ["Ryzen 7 4800H + GTX 1650 Ti", "r7-4800h", "gtx1650ti", "16GB", "لابتوب 8 أنوية — ألعاب متوسطة وحديثة بإعدادات متوسطة."],
+    ["Ryzen 7 5800H + RTX 3060", "r7-5800h", "rtx3060", "16GB", "لابتوب جيمينغ قوي."],
+    ["Ryzen 5 7535HS + RTX 4050", "r5-7535hs", "rtx4050", "16GB", "لابتوب حديث بـ DLSS 3."]
+  ];
+  P.forEach((p, i) => {
+    CONFIG_PRESETS.push({ id: "p" + (25 + i), label: p[0], cpu: p[1], gpu: p[2], ram: p[3], desc: p[4] });
+  });
+
+  /* ---------- 3) 100 new games (ids 201 - 300) ---------- */
+  const H = "Heavy / ثقيل", NR = "Not recommended";
+  // [name, steamId, genre, size, tier, fpsLow, fpsMid, note]
+  const G = [
+    ["Half-Life 2", 220, "Shooter / تصويب", "~6 GB", "light", "60+ FPS", "60+ FPS", "Source engine classic that runs on almost anything."],
+    ["Half-Life", 70, "Shooter / تصويب", "~1 GB", "light", "60+ FPS", "60+ FPS", "Legendary classic with tiny requirements."],
+    ["Half-Life: Alyx", 546560, "VR Shooter", "~66 GB", "heavy", NR, "80-90 FPS", "VR title; needs a capable GPU and a VR headset."],
+    ["Portal", 400, "Puzzle / ألغاز", "~2 GB", "light", "60+ FPS", "60+ FPS", "Light puzzle classic."],
+    ["Team Fortress 2", 440, "Team Shooter", "~25 GB", "light", "45-60 FPS", "100+ FPS", "Old engine; CPU speed matters more than GPU."],
+    ["Garry's Mod", 4000, "Sandbox", "~5 GB", "light", "40-60 FPS", "60+ FPS", "Depends heavily on the addons you install."],
+    ["Left 4 Dead", 500, "Co-op Shooter", "~12 GB", "light", "60 FPS", "60+ FPS", "Very smooth on older hardware."],
+    ["PUBG: Battlegrounds", 578080, "Battle Royale", "~40 GB", "medium", "25-35 FPS", "70-100 FPS", "CPU-heavy in big fights; low settings recommended."],
+    ["Borderlands 2", 49520, "Looter Shooter", "~14 GB", "light", "40-55 FPS", "60+ FPS", "Cel-shaded and light; disable PhysX on weak GPUs."],
+    ["Borderlands 3", 397540, "Looter Shooter", "~75 GB", "medium", "22-30 FPS", "55-70 FPS", "Heavier than BL2; lower volumetric fog."],
+    ["Dead Space (2023)", 1693980, "Survival Horror / رعب", "~50 GB", "heavy", H, "45-60 FPS", "Remake that benefits from VRAM and an SSD."],
+    ["Resident Evil 6", 221040, "Action Horror", "~20 GB", "light", "40-55 FPS", "60+ FPS", "Runs well on budget machines."],
+    ["Dark Souls Remastered", 570940, "Action RPG", "~8 GB", "light", "40-60 FPS", "60 FPS", "60 FPS cap; light on hardware."],
+    ["Dark Souls II: Scholar of the First Sin", 335300, "Action RPG", "~12 GB", "light", "40-60 FPS", "60 FPS", "Runs smoothly on most budget PCs."],
+    ["Nioh 2", 1325200, "Action RPG", "~55 GB", "medium", "25-35 FPS", "60 FPS", "Fast combat; steady frame rate matters."],
+    ["Prey (2017)", 480490, "Sci-Fi Shooter", "~20 GB", "medium", "28-38 FPS", "60+ FPS", "Scales well on mid-range rigs."],
+    ["Wolfenstein II: The New Colossus", 612880, "Shooter / تصويب", "~55 GB", "medium", "28-38 FPS", "70-100 FPS", "Vulkan-based and well optimized."],
+    ["DOOM (2016)", 379720, "Shooter / تصويب", "~70 GB", "light", "35-50 FPS", "100+ FPS", "Very well optimized Vulkan title."],
+    ["Fallout 3: Game of the Year", 22370, "Action RPG", "~10 GB", "light", "40-55 FPS", "60+ FPS", "Old classic; may need compatibility fixes on Windows 10/11."],
+    ["Don't Starve Together", 322330, "Survival", "~1 GB", "light", "60 FPS", "60 FPS", "Tiny and very light."],
+    ["Undertale", 391540, "RPG / تقمص أدوار", "~0.2 GB", "light", "60 FPS", "60 FPS", "Runs on any computer."],
+    ["Hotline Miami", 219150, "Top-Down Action", "~0.3 GB", "light", "60 FPS", "60 FPS", "Super light retro action."],
+    ["Cult of the Lamb", 1313140, "Action Roguelike", "~4 GB", "light", "50-60 FPS", "60+ FPS", "Light and smooth."],
+    ["Dead Cells", 588650, "Action Roguelike", "~2 GB", "light", "60 FPS", "60+ FPS", "2D action that runs everywhere."],
+    ["Risk of Rain 2", 632360, "Co-op Roguelike", "~5 GB", "light", "35-50 FPS", "60+ FPS", "Late-game chaos is CPU-bound."],
+    ["Enter the Gungeon", 311690, "Bullet Hell Roguelike", "~1 GB", "light", "60 FPS", "60 FPS", "Very light."],
+    ["The Binding of Isaac: Rebirth", 250900, "Roguelike", "~1 GB", "light", "60 FPS", "60 FPS", "Runs on almost anything."],
+    ["Super Meat Boy", 40800, "Platformer", "~0.2 GB", "light", "60 FPS", "60 FPS", "Tiny and precise platformer."],
+    ["Limbo", 48000, "Puzzle Platformer", "~0.5 GB", "light", "60 FPS", "60 FPS", "Atmospheric and very light."],
+    ["Inside", 304430, "Puzzle Platformer", "~3 GB", "light", "60 FPS", "60 FPS", "Smooth on any recent laptop."],
+    ["Little Nightmares", 424840, "Horror Platformer", "~5 GB", "light", "40-55 FPS", "60+ FPS", "Light atmospheric horror."],
+    ["Little Nightmares II", 860510, "Horror Platformer", "~10 GB", "medium", "30-40 FPS", "60+ FPS", "Playable on budget rigs at low settings."],
+    ["Divinity: Original Sin 2", 435150, "Turn-Based RPG", "~60 GB", "medium", "28-40 FPS", "60+ FPS", "Large maps like more RAM and an SSD."],
+    ["The Witcher 2: Assassins of Kings", 20920, "Action RPG", "~25 GB", "light", "30-40 FPS", "60+ FPS", "Disable ubersampling on weaker GPUs."],
+    ["Mount & Blade: Warband", 48700, "Strategy RPG", "~3 GB", "light", "45-60 FPS", "60+ FPS", "Very light; big battles use CPU."],
+    ["Mount & Blade II: Bannerlord", 261550, "Strategy RPG", "~60 GB", "medium", "20-30 FPS", "55-70 FPS", "Large battles load the CPU."],
+    ["Total War: Rome II", 214950, "Strategy / استراتيجية", "~35 GB", "medium", "20-30 FPS", "55-70 FPS", "Big battles are CPU-heavy."],
+    ["Age of Empires II: Definitive Edition", 813780, "Strategy / استراتيجية", "~40 GB", "light", "40-55 FPS", "60+ FPS", "Runs well on budget machines."],
+    ["XCOM 2", 268500, "Turn-Based Strategy", "~45 GB", "medium", "25-35 FPS", "60+ FPS", "Turn-based so low FPS is still playable."],
+    ["Sid Meier's Civilization V", 8930, "Strategy / استراتيجية", "~8 GB", "light", "40-60 FPS", "60+ FPS", "Light; late-game turns need CPU."],
+    ["Cities: Skylines II", 949230, "City Builder", "~60 GB", "heavy", NR, "30-50 FPS", "Very demanding; large cities need a strong CPU and 16GB+ RAM."],
+    ["Planet Zoo", 703080, "Simulation / محاكاة", "~20 GB", "medium", "22-30 FPS", "55-70 FPS", "Big zoos load CPU and RAM."],
+    ["Planet Coaster", 493340, "Simulation / محاكاة", "~15 GB", "medium", "22-30 FPS", "55-70 FPS", "Large parks need decent CPU."],
+    ["Football Manager 2024", 2252570, "Sports Sim", "~15 GB", "light", "60 FPS", "60 FPS", "Mostly CPU and RAM; no heavy GPU needed."],
+    ["Assetto Corsa", 244210, "Racing Sim", "~12 GB", "medium", "28-40 FPS", "60+ FPS", "Mods can increase demands a lot."],
+    ["DiRT Rally 2.0", 690790, "Racing / سباقات", "~50 GB", "medium", "25-35 FPS", "60-90 FPS", "Well optimized rally sim."],
+    ["Need for Speed Unbound", 1846380, "Racing / سباقات", "~50 GB", "medium", "24-32 FPS", "60 FPS", "Stylized visuals; balanced presets work well."],
+    ["Need for Speed: Hot Pursuit Remastered", 1328660, "Racing / سباقات", "~25 GB", "light", "35-50 FPS", "60+ FPS", "Runs well on mid and budget PCs."],
+    ["Burnout Paradise Remastered", 1238080, "Racing / سباقات", "~8 GB", "light", "45-60 FPS", "60+ FPS", "Light arcade racer."],
+    ["Wreckfest", 228380, "Racing / سباقات", "~30 GB", "medium", "25-35 FPS", "60+ FPS", "Physics-heavy destruction; mid-range recommended."],
+    ["BeamNG.drive", 284160, "Driving Sim", "~30 GB", "medium", "20-30 FPS", "60+ FPS", "Soft-body physics loads the CPU."],
+    ["Farming Simulator 22", 1248130, "Simulation / محاكاة", "~25 GB", "medium", "28-40 FPS", "60+ FPS", "Runs well on mid-range setups."],
+    ["Project Zomboid", 108600, "Survival / بقاء", "~3 GB", "light", "40-60 FPS", "60+ FPS", "Light; large modded servers need RAM."],
+    ["7 Days to Die", 251570, "Survival / بقاء", "~15 GB", "medium", "25-35 FPS", "60+ FPS", "Horde nights stress CPU."],
+    ["The Long Dark", 305620, "Survival / بقاء", "~10 GB", "light", "40-55 FPS", "60+ FPS", "Light and atmospheric."],
+    ["Green Hell", 815370, "Survival / بقاء", "~10 GB", "medium", "28-38 FPS", "60+ FPS", "Dense jungle needs a decent GPU."],
+    ["Raft", 648800, "Survival / بقاء", "~5 GB", "light", "35-50 FPS", "60+ FPS", "Light co-op survival."],
+    ["Grounded", 962130, "Survival / بقاء", "~15 GB", "medium", "28-38 FPS", "60+ FPS", "Backyard-scale visuals scale well."],
+    ["Core Keeper", 1621690, "Sandbox Survival", "~1 GB", "light", "60 FPS", "60+ FPS", "Very light 2D survival."],
+    ["Dyson Sphere Program", 1366540, "Factory Sim", "~3 GB", "medium", "30-45 FPS", "60 FPS", "Late-game factories are CPU-heavy."],
+    ["Oxygen Not Included", 457140, "Colony Sim", "~2 GB", "light", "60 FPS", "60 FPS", "Light; big bases need CPU."],
+    ["Kerbal Space Program", 220200, "Space Sim", "~6 GB", "medium", "25-35 FPS", "60 FPS", "Large crafts stress the CPU."],
+    ["Dead by Daylight", 381210, "Asymmetric Horror", "~50 GB", "medium", "30-45 FPS", "60-100 FPS", "Online and well optimized."],
+    ["Alien: Isolation", 214490, "Survival Horror / رعب", "~35 GB", "medium", "28-40 FPS", "60+ FPS", "Atmospheric and surprisingly well optimized."],
+    ["Amnesia: The Dark Descent", 57300, "Horror / رعب", "~2 GB", "light", "60 FPS", "60+ FPS", "Light and runs anywhere."],
+    ["SOMA", 282140, "Horror / رعب", "~15 GB", "light", "40-55 FPS", "60+ FPS", "Runs well on budget hardware."],
+    ["The Evil Within", 268050, "Survival Horror / رعب", "~40 GB", "medium", "28-38 FPS", "60 FPS", "Letterbox black bars by default; fixable."],
+    ["Hunt: Showdown", 594650, "Tactical Shooter", "~50 GB", "heavy", H, "50-70 FPS", "Demanding map rendering; strong CPU helps."],
+    ["Arma 3", 107410, "Military Sim", "~35 GB", "medium", "20-30 FPS", "55-75 FPS", "Very CPU-bound in large scenarios."],
+    ["DayZ", 221100, "Survival / بقاء", "~30 GB", "medium", "25-35 FPS", "55-75 FPS", "CPU and RAM sensitive."],
+    ["Call of Duty: Black Ops III", 311210, "Shooter / تصويب", "~100 GB", "medium", "28-38 FPS", "70-100 FPS", "Large install; scalable settings."],
+    ["Call of Duty: Ghosts", 209160, "Shooter / تصويب", "~40 GB", "medium", "28-38 FPS", "60+ FPS", "Needs decent RAM."],
+    ["Crysis", 17300, "Shooter / تصويب", "~12 GB", "medium", "30-40 FPS", "60+ FPS", "Old but unoptimized; single-core speed helps."],
+    ["Far Cry 6", 2369390, "Open World Shooter", "~60 GB", "heavy", H, "45-60 FPS", "Needs a capable GPU with VRAM."],
+    ["Far Cry Primal", 371660, "Open World Shooter", "~20 GB", "medium", "25-35 FPS", "60+ FPS", "Mid-range friendly."],
+    ["Assassin's Creed Odyssey", 812140, "Action RPG", "~100 GB", "heavy", H, "45-60 FPS", "Demanding in cities; drop volumetric clouds."],
+    ["Assassin's Creed Origins", 582160, "Action RPG", "~50 GB", "heavy", H, "45-60 FPS", "Needs a solid GPU and CPU."],
+    ["Assassin's Creed Syndicate", 368500, "Action Adventure", "~40 GB", "medium", "25-35 FPS", "55-70 FPS", "Crowded London needs good CPU."],
+    ["Watch Dogs", 243470, "Open World", "~25 GB", "medium", "25-35 FPS", "55-70 FPS", "Known for CPU-bound performance."],
+    ["Tom Clancy's The Division 2", 2221490, "Looter Shooter", "~90 GB", "heavy", H, "55-70 FPS", "Demanding open world; balanced settings recommended."],
+    ["Ghost Recon: Wildlands", 460930, "Tactical Shooter", "~60 GB", "heavy", H, "45-60 FPS", "Large open world; needs capable GPU."],
+    ["Rayman Legends", 242550, "Platformer", "~4 GB", "light", "60 FPS", "60+ FPS", "Very light and smooth."],
+    ["Just Cause 4", 517630, "Open World Action", "~60 GB", "medium", "22-30 FPS", "50-65 FPS", "Heavy explosions load CPU and GPU."],
+    ["Deus Ex: Mankind Divided", 337000, "Action RPG", "~45 GB", "medium", "22-30 FPS", "55-70 FPS", "Lower MSAA and contact shadows."],
+    ["LEGO Star Wars: The Skywalker Saga", 920210, "Action Adventure", "~45 GB", "medium", "28-38 FPS", "60+ FPS", "Fine on mid-range setups."],
+    ["Marvel's Guardians of the Galaxy", 1088850, "Action Adventure", "~65 GB", "medium", "24-32 FPS", "55-70 FPS", "Linear and well optimized."],
+    ["Mortal Kombat 1", 1971870, "Fighting / قتال", "~100 GB", "heavy", H, "55-60 FPS", "60 FPS cap; needs a capable GPU."],
+    ["Tekken 8", 1778820, "Fighting / قتال", "~100 GB", "heavy", H, "55-60 FPS", "Unreal Engine 5; demanding on weak GPUs."],
+    ["Dragon Ball Z: Kakarot", 851850, "Action RPG", "~40 GB", "medium", "28-38 FPS", "60 FPS", "Runs well on mid-range setups."],
+    ["NieR: Automata", 524220, "Action RPG", "~50 GB", "medium", "25-35 FPS", "60 FPS", "Fine with community fixes."],
+    ["Yakuza 0", 638970, "Action Adventure", "~25 GB", "light", "40-55 FPS", "60+ FPS", "Light and plays smoothly."],
+    ["Final Fantasy XV", 637650, "Action RPG", "~100 GB", "heavy", H, "45-60 FPS", "Large install and demanding visuals."],
+    ["Mafia III", 360430, "Open World Action", "~50 GB", "medium", "22-30 FPS", "55-70 FPS", "Capped at 60 FPS; needs mid-range GPU."],
+    ["Human: Fall Flat", 477160, "Puzzle Platformer", "~2 GB", "light", "60 FPS", "60+ FPS", "Light and fun with friends."],
+    ["Overcooked! 2", 728880, "Co-op Party", "~5 GB", "light", "50-60 FPS", "60+ FPS", "Light and easy to run."],
+    ["A Way Out", 1222700, "Co-op Adventure", "~25 GB", "medium", "30-40 FPS", "60+ FPS", "Runs well on mid-range hardware."],
+    ["Dave the Diver", 1868140, "Adventure / مغامرة", "~2 GB", "light", "60 FPS", "60+ FPS", "Very light."],
+    ["PowerWash Simulator", 1290000, "Simulation / محاكاة", "~10 GB", "light", "40-55 FPS", "60+ FPS", "Relaxing and light."],
+    ["Microsoft Flight Simulator (2020)", 1250410, "Flight Sim", "~120 GB", "heavy", NR, "30-50 FPS", "Extremely demanding; needs strong CPU, GPU, RAM and fast internet."],
+    ["Remnant II", 1282100, "Action Shooter RPG", "~130 GB", "heavy", NR, "45-60 FPS", "UE5; upscaling strongly recommended."]
+  ];
+  G.forEach((x, i) => {
+    const g = { id: 201 + i, name: x[0], genre: x[2], approx_size: x[3], tier: x[4], fps_low_pc: x[5], fps_mid_pc: x[6], note: x[7], steamId: x[1], steamUrl: "https://store.steampowered.com/app/" + x[1] + "/", noExtraLinks: true };
+    GAMES.push(g);
+  });
+
+  /* New games only show Steam / Epic links (no FitGirl chip for ids > 200). */
+  const _origChips = window.buildStoreChipsHtml;
+  window.buildStoreChipsHtml = function (game, isCard) {
+    if (!game.noExtraLinks) return _origChips(game, isCard);
+    const steam = sanitizeExternalUrl(game.steamUrl);
+    const epic = sanitizeExternalUrl(game.epicUrl);
+    const cls = isCard ? "store-chip" : "btn-ghost";
+    const stopAttr = isCard ? 'onclick="event.stopPropagation()"' : "";
+    const items = [];
+    if (steam) items.push('<a class="' + cls + '" href="' + steam + '" target="_blank" rel="noopener noreferrer" ' + stopAttr + '>Steam ↗</a>');
+    if (epic) items.push('<a class="' + cls + '" href="' + epic + '" target="_blank" rel="noopener noreferrer" ' + stopAttr + '>Epic Games ↗</a>');
+    return items.join("");
+  };
+  const _origFg = window.getFitgirlHref;
+  window.getFitgirlHref = function (game) { return game && game.noExtraLinks ? "" : _origFg(game); };
+
+  /* ---------- 4) Update the "24 configs" labels ---------- */
+  const n = CONFIG_PRESETS.length;
+  I18N.ar.presetHeading = "اختر تجميعة جاهزة (" + n + " كونفيغ مشهور):";
+  I18N.ar.togglePresetsBtn = "إخفاء / إظهار الـ " + n + " كونفيغ";
+  I18N.ar.matcherSub = "اختر تجميعة جاهزة (" + n + " كونفيغ مشهور) أو حدد المعالج وكرت الشاشة والرام لمعرفة الألعاب والمحاكيات المتوافقة";
+  I18N.en.presetHeading = "Choose a popular preset (" + n + " configs):";
+  I18N.en.togglePresetsBtn = "Show / Hide " + n + " Presets";
+  I18N.en.matcherSub = "Pick one of " + n + " popular presets or choose your CPU, GPU, and RAM to check compatible games and emulators";
+
+  /* ---------- 5) Remove old ads ---------- */
+  const authBar = document.getElementById("authBar");
+  const matcherEmu = document.querySelector(".emulator-box");
+  const addPanel = document.querySelector(".add-panel");
+  const footer = document.querySelector(".site-footer");
+  document.querySelectorAll(".ad-banner-box").forEach(el => el.remove());
+  window.renderAdSlots = function () {};
+  window.buildInGridAdCard = function () { return ""; };
+
+  /* ---------- 6) Adsterra ---------- */
+  const SOCIAL_BAR = "https://bauval.org/14/a5bd3177f2bc8cfe3a05d6e13bf34c0d";
+  const B468 = { key: "bb1945c18bbe0e954ee845e0743ceeb9", w: 468, h: 60 };
+  const B728 = { key: "f1f1ebb32ffafbfe6e5ce337546e420f", w: 728, h: 90 };
+
+  function makeBanner(b, marginCss) {
+    const wrap = document.createElement("div");
+    wrap.className = "adsterra-slot";
+    wrap.style.cssText = "display:flex;justify-content:center;overflow:hidden;" + (marginCss || "margin:16px 0;");
+    const avail = Math.max(280, Math.min(window.innerWidth - 32, 1140));
+    const s = Math.min(1, avail / b.w);
+    wrap.style.height = Math.round(b.h * s) + "px";
+    const f = document.createElement("iframe");
+    f.width = b.w; f.height = b.h;
+    f.setAttribute("scrolling", "no");
+    f.setAttribute("frameborder", "0");
+    f.style.cssText = "border:0;flex-shrink:0;transform-origin:top center;transform:scale(" + s + ");width:" + b.w + "px;height:" + b.h + "px;";
+    const sc = "scr" + "ipt";
+    f.srcdoc = "<!doctype html><html><body style=\"margin:0;background:transparent\">" +
+      "<" + sc + ">atOptions={'key':'" + b.key + "','format':'iframe','height':" + b.h + ",'width':" + b.w + ",'params':{}};</" + sc + ">" +
+      "<" + sc + " data-cfasync=\"false\" src=\"https://bauval.org/22/" + b.key + "\"></" + sc + ">" +
+      "</body></html>";
+    wrap.appendChild(f);
+    return wrap;
+  }
+
+  const wide = window.innerWidth >= 780;
+  if (authBar) authBar.after(makeBanner(wide ? B728 : B468));
+  if (matcherEmu) matcherEmu.before(makeBanner(B468));
+  if (addPanel) addPanel.before(makeBanner(wide ? B728 : B468, "margin:20px 0;"));
+  if (footer) footer.before(makeBanner(B468, "margin:20px 0;"));
+
+  const sb = document.createElement("script");
+  sb.setAttribute("data-cfasync", "false");
+  sb.src = SOCIAL_BAR;
+  document.body.appendChild(sb);
+
+  /* ---------- 7) Re-render with the new data ---------- */
+  initRigControls();
+  applyLanguage();
+})();
+
+</script>
 </body>
 </html>
